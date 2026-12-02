@@ -1,0 +1,81 @@
+"""Patch-perturbation data loader for alpha-beta-CROWN.
+
+Used from a config as:
+    data:
+      dataset: Customized("/abs/path/patch/patch_data.py", "patch_mnist", idx=7, n=3, row=12, col=12)
+    specification:
+      type: box
+
+Region: pixels outside the N x N patch at (row, col) are fixed to x; pixels
+inside the patch range over the whole valid pixel range [0, 1] (in normalized
+coordinates, using data.mean / data.std from the config).
+
+Only the requested image is returned (batch of 1). alpha-beta-CROWN's box spec
+indexes data_min/data_max by position, not by example index, so returning a
+single image keeps X, labels and bounds aligned.
+"""
+
+import os
+
+import numpy as np
+import torch
+
+import arguments
+
+IMG_SIZE = 28
+
+
+def _eran_mnist_path():
+    # arguments.py lives in complete_verifier/, next to datasets/.
+    root = os.path.dirname(os.path.abspath(arguments.__file__))
+    return os.path.join(root, 'datasets', 'eran', 'mnist_eran')
+
+
+def load_mnist_eran():
+    """The 1000 ERAN MNIST test images, unnormalized in [0, 1], shape (1000, 1, 28, 28)."""
+    path = _eran_mnist_path()
+    X = np.load(os.path.join(path, 'X_eran.npy')).astype(np.float32)
+    y = np.load(os.path.join(path, 'y_eran.npy')).astype(np.int64)
+    return torch.from_numpy(X), torch.from_numpy(y)
+
+
+def patch_mask(n, row, col, size=IMG_SIZE):
+    """Boolean (1, 1, size, size) mask that is True inside the N x N patch."""
+    if n < 0 or row < 0 or col < 0 or row + n > size or col + n > size:
+        raise ValueError(f'Patch n={n} at ({row}, {col}) does not fit in a {size}x{size} image')
+    mask = torch.zeros(1, 1, size, size, dtype=torch.bool)
+    mask[..., row:row + n, col:col + n] = True
+    return mask
+
+
+def patch_bounds(x, n, row, col, mean, std):
+    """Normalized (x, data_min, data_max) for an unnormalized image x of shape (1, 1, 28, 28)."""
+    mask = patch_mask(n, row, col, x.shape[-1])
+    lo = torch.where(mask, torch.zeros_like(x), x)
+    hi = torch.where(mask, torch.ones_like(x), x)
+    norm = lambda t: (t - mean) / std
+    return norm(x), norm(lo), norm(hi)
+
+
+def _mean_std():
+    def scalar(v):
+        return float(v[0]) if isinstance(v, (list, tuple)) else float(v)
+    return scalar(arguments.Config['data']['mean']), scalar(arguments.Config['data']['std'])
+
+
+def patch_mnist(spec, idx, n, row, col):
+    del spec  # Epsilon is not used: the region is given by data_min/data_max.
+    X_all, y_all = load_mnist_eran()
+    x = X_all[idx:idx + 1]
+    mean, std = _mean_std()
+    X, data_min, data_max = patch_bounds(x, n, row, col, mean, std)
+    return {
+        'X': X,
+        'labels': y_all[idx:idx + 1],
+        'runnerup': None,
+        'data_max': data_max,
+        'data_min': data_min,
+        'eps': None,
+        'norm': float('inf'),
+        'target_label': None,
+    }

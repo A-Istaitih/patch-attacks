@@ -8,11 +8,11 @@
 
 ## Phase 0: Open decisions
 
-- [ ] **Patch position: fixed or free?**
+- [x] **Patch position: fixed or free?** Decided: **fixed**, an N×N patch centered in the image by default (`--position center`; other positions via `--position ROW,COL`). The free-position grouping in Phase 5 is deferred.
   - **Fixed:** one given location per image, so one verification query.
   - **Free:** robust at *every* location. An `N×N` patch on MNIST has `(28−N+1)²` positions, so a 5×5 patch has 576 queries per image.
   - With a free position, the natural parallel to the Few-Pixel paper is to cover several patch positions with one larger region (see Phase 5).
-- [ ] **Compute: which GPU machine?**
+- [x] **Compute: which GPU machine?** Decided: Windows laptop with WSL and an NVIDIA RTX A1000 laptop GPU (4–6 GB VRAM). Setup steps are in `patch/README.md`.
   - alpha-beta-CROWN supports only `cuda` or `cpu` (`general.device` in `complete_verifier/arguments.py`). It can't use the Apple GPU (MPS) on a Mac.
   - Develop locally on CPU with tiny cases, and run the benchmark on an NVIDIA GPU machine so the timings mean something.
 
@@ -35,7 +35,7 @@
 
 ## Phase 2: Patch specification
 
-- [ ] Write `patch/patch_data.py`, a custom loader that returns:
+- [x] Write `patch/patch_data.py`, a custom loader that returns (written, not yet run on GPU):
   - `X` = the image
   - `data_min = data_max = x` outside the patch
   - `data_min = 0`, `data_max = 1` inside the patch (after mean/std normalization)
@@ -44,7 +44,7 @@
   - [ ] `N = 0` (no patch) must be verified for correctly classified images.
   - [ ] PGD restricted to the patch: if it finds an attack, the verifier must never report "verified".
   - [ ] Results agree with an equivalent VNNLIB spec on a few cases (`read_vnnlib.py`).
-- [ ] Write the driver `patch/run_patch.py`. It loops over images × patch sizes × positions and logs a CSV with:
+- [x] Write the driver `patch/run_patch.py` (written, not yet run on GPU). It loops over images × patch sizes × positions and logs a CSV with:
   `net, img, label, N, row, col, result (verified/falsified/timeout/unknown), time, #BaB domains`
 
 ## Phase 3: Benchmark

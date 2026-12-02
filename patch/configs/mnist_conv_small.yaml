@@ -1,0 +1,24 @@
+# Baseline patch config for mnist_conv_small (ERAN normalization).
+# data.dataset is filled in per instance by patch/run_patch.py.
+general:
+  device: cuda
+  complete_verifier: bab
+model:
+  name: mnist_conv_small
+  path: models/eran/mnist_conv_small_nat.pth
+data:
+  mean: [0.1307]
+  std: [0.3081]
+specification:
+  type: box
+attack:
+  pgd_order: before
+  pgd_restarts: 100
+solver:
+  batch_size: 2048
+  beta-crown:
+    iteration: 20
+bab:
+  timeout: 900
+  branching:
+    reduceop: max

@@ -1,0 +1,24 @@
+# Baseline patch config for mnist_6_100 (unnormalized inputs in [0, 1]).
+# data.dataset is filled in per instance by patch/run_patch.py.
+general:
+  device: cuda
+  complete_verifier: bab
+model:
+  name: mnist_6_100
+  path: models/eran/mnist_6_100_nat.pth
+data:
+  mean: [0.0]
+  std: [1.0]
+specification:
+  type: box
+attack:
+  pgd_order: before
+  pgd_restarts: 100
+solver:
+  batch_size: 1024
+  beta-crown:
+    iteration: 20
+bab:
+  timeout: 900
+  branching:
+    reduceop: max
