@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PY=${PY:-$ROOT/alpha-beta-CROWN/.venv/bin/python}
 for N in $(seq 1 "$MAXN"); do
   "$PY" "$ROOT/patch/run_patch.py" --nets "$NET" --sizes "$N" --timeout "$TIMEOUT" \
-      --device cpu --out "$OUT" "$@"
+      --device "${DEVICE:-cpu}" --out "$OUT" "$@"
   V=$(awk -F, -v net="$NET" -v n="$N" '$1==net && $4==n && $7=="verified"' "$OUT" | wc -l)
   echo "== $NET N=$N verified=$V"
   [ "$V" -eq 0 ] && break

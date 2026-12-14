@@ -32,12 +32,15 @@ def classify(raw, elapsed, timeout):
     """Map abcrown's status string to verified/falsified/timeout/unknown."""
     if raw is None:
         return 'error'
+    # abcrown appends " (timed out)" to any status reached after the time limit
+    # (utils.py, Logger.summarize_results), e.g. "safe-incomplete (timed out)".
+    # Such an answer is over budget, so it counts as a timeout, not a proof.
+    if 'timed out' in raw or elapsed >= timeout:
+        return 'timeout'
     if 'unsafe' in raw:
         return 'falsified'
     if 'safe' in raw:
         return 'verified'
-    if 'timed out' in raw or elapsed >= timeout:
-        return 'timeout'
     return 'unknown'
 
 
