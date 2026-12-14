@@ -1,0 +1,4 @@
+net,img,label,N,row,col,result,time,domains,raw_status,timeout
+mnist_9_200,7,9,3,12,12,error,102.65,,,120.0
+mnist_9_200,18,3,3,12,12,error,88.12,,,120.0
+mnist_9_200,61,8,3,12,12,error,63.59,,,120.0

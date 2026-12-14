@@ -1,0 +1,11 @@
+net,img,label,N,row,col,method,result,time,nodes,crown_closed,bab_closed,bab_calls,max_depth,root_timeout,split_depth,node_timeout,timeout
+mnist_conv_small,1,2,6,11,11,split-sens,verified,18.71,0,0,1,1,0,20.0,4,10.0,120.0
+mnist_conv_small,1,2,6,11,11,split-middle,verified,15.94,0,0,1,1,0,20.0,4,10.0,120.0
+mnist_conv_small,4,4,6,11,11,split-sens,timeout,120.77,13,0,0,11,13,20.0,4,10.0,120.0
+mnist_conv_small,4,4,6,11,11,split-middle,timeout,120.38,13,0,2,11,11,20.0,4,10.0,120.0
+mnist_conv_small,21,6,6,11,11,split-sens,timeout,120.46,14,0,4,12,8,20.0,4,10.0,120.0
+mnist_conv_small,21,6,6,11,11,split-middle,timeout,120.93,16,0,7,13,5,20.0,4,10.0,120.0
+mnist_conv_small,23,5,6,11,11,split-sens,verified,11.95,0,0,1,1,0,20.0,4,10.0,120.0
+mnist_conv_small,23,5,6,11,11,split-middle,verified,11.54,0,0,1,1,0,20.0,4,10.0,120.0
+mnist_conv_small,30,3,6,11,11,split-sens,verified,11.91,0,0,1,1,0,20.0,4,10.0,120.0
+mnist_conv_small,30,3,6,11,11,split-middle,verified,11.57,0,0,1,1,0,20.0,4,10.0,120.0
