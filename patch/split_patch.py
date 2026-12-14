@@ -135,7 +135,9 @@ def solve(args, net, img, n, row, col, heuristic):
     def abcrown(lo, hi, budget, attack):
         torch.save({'x': x, 'lo': lo, 'hi': hi, 'label': label}, box_path)
         cfg = yaml.safe_load(yaml.safe_dump(base_cfg))
-        cfg['general'].update({'device': 'cpu', 'results_file': pkl})
+        cfg['general'].update({'device': args.device, 'results_file': pkl})
+        if args.batch_size:
+            cfg['solver']['batch_size'] = args.batch_size
         cfg['data']['dataset'] = f'Customized("{loader}", "patch_box", path="{box_path}")'
         cfg['bab']['timeout'] = float(budget)
         if not attack:
@@ -215,6 +217,10 @@ def main():
     p.add_argument('--timeout', type=float, default=120)
     p.add_argument('--out', required=True)
     p.add_argument('--verbose', action='store_true')
+    p.add_argument('--device', default='cpu', choices=['cpu', 'cuda'],
+                   help='device of the alpha-beta-CROWN calls (the CROWN checks stay on CPU)')
+    p.add_argument('--batch-size', type=int, default=None,
+                   help='override solver.batch_size of the network config')
     p.add_argument('--root-timeout', type=float, default=20,
                    help='budget of the first, unsplit alpha-beta-CROWN call')
     p.add_argument('--split-depth', type=int, default=4,

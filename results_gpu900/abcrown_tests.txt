@@ -1,0 +1,326 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+................................................................. [  8%]
+........................................................................ [ 11%]
+..................................................................... [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+...s.sssssssssssssssssssssss...............ssss.....ss.sssss......s..sss [ 25%]
+ssssssss....sss.ss...s.................................................. [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+..............s.................................................. [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+...................................................................... [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+................................................................... [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.................................................sss......s.......s..... [ 65%]
+........................................................................ [ 68%]
+..............................s......................................... [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+..............................................................s......... [ 86%]
+........................................................................ [ 89%]
+...........................................................F.....F.... [ 92%]
+.............................................................. [ 94%]
+........................................................................ [ 97%]
+...............................................................          [100%]
+==================================== ERRORS ====================================
+________________ ERROR collecting test_check_counterexample.py _________________
+ImportError while importing test module '/home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/tests/test_check_counterexample.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+complete_verifier/tests/test_check_counterexample.py:28: in <module>
+    import check_counterexample as check_counterexample_module
+E   ModuleNotFoundError: No module named 'check_counterexample'
+=================================== FAILURES ===================================
+___________________ test_factored_dual_certifies_doc_example ___________________
+
+    def test_factored_dual_certifies_doc_example():
+        """The factored dual kernel certifies the worked example."""
+        from shared_slope_bab.branch_and_bound import single_spec_bab as dverify
+        dev = _device()
+        state = _doc_state(dev)
+>       verdict, info = dverify(state, np.array([1.0]), 0.0, dev, timeout=10,
+                                iteration=1, bab_dtype=_DT, verbose=False)
+
+complete_verifier/tests/test_shared_slope_bab.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+complete_verifier/shared_slope_bab/branch_and_bound.py:268: in single_spec_bab
+    compiled_lower_bound(Fw, sw, zw, zw.clone())
+.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:1038: in compile_wrapper
+    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1053: in _compile_fx_inner
+    raise InductorError(e, currentframe()).with_traceback(
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1037: in _compile_fx_inner
+    mb_compiled_graph = fx_codegen_and_compile(
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1798: in fx_codegen_and_compile
+    return scheme.codegen_and_compile(gm, example_inputs, inputs_to_check, graph_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1570: in codegen_and_compile
+    compiled_module = graph.compile_to_module()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2499: in compile_to_module
+    return self._compile_to_module()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2505: in _compile_to_module
+    self.codegen_with_cpp_wrapper() if self.cpp_wrapper else self.codegen()
+                                                             ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2441: in codegen
+    self.scheduler.codegen()
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6592: in codegen
+    self._codegen_partitions()
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6732: in _codegen_partitions
+    self._codegen(partition)
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6838: in _codegen
+    self.get_backend(device).codegen_node(node)
+.venv/lib/python3.11/site-packages/torch/_inductor/codegen/cpp.py:5319: in codegen_node
+    cpp_kernel_proxy = self.kernel_proxy_cls(kernel_group)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/codegen/cpp.py:4022: in __init__
+    self.picked_vec_isa: cpu_vec_isa.VecISA = cpu_vec_isa.pick_vec_isa()
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:550: in pick_vec_isa
+    _valid_vec_isa_list: list[VecISA] = valid_vec_isa_list()
+                                        ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:537: in valid_vec_isa_list
+    isa_list.extend(
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:537: in <genexpr>
+    isa_list.extend(
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:144: in __bool__
+    return self.__bool__impl(config.cpp.vec_isa_ok)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:154: in __bool__impl
+    return self.check_build(VecISA._avx_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:104: in check_build
+    extra=_get_isa_dry_compile_fingerprint(self._arch_flags),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:30: in _get_isa_dry_compile_fingerprint
+    compiler_info = get_compiler_version_info(get_cpp_compiler())
+                                              ^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpp_builder.py:392: in get_cpp_compiler
+    compiler = cpp_compiler_search(search)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+search = (None, 'g++')
+
+    @functools.lru_cache(1)
+    def cpp_compiler_search(search: str) -> str:
+        from torch._inductor.codecache import get_lock_dir, LOCK_TIMEOUT
+    
+        for cxx in search:
+            try:
+                if cxx is None:
+                    # gxx package is only available for Linux
+                    # according to https://anaconda.org/conda-forge/gxx/
+                    if sys.platform != "linux":
+                        continue
+                    # Do not install GXX by default
+                    if not os.getenv("TORCH_INDUCTOR_INSTALL_GXX"):
+                        continue
+                    from torch.utils._filelock import FileLock
+    
+                    lock_dir = get_lock_dir()
+                    lock = FileLock(
+                        os.path.join(lock_dir, "g++.lock"), timeout=LOCK_TIMEOUT
+                    )
+                    with lock:
+                        cxx = install_gcc_via_conda()
+                subprocess.check_output([cxx, "--version"])
+                return cxx
+            except (subprocess.SubprocessError, FileNotFoundError, ImportError):
+                continue
+>       raise exc.InvalidCxxCompiler
+E       torch._inductor.exc.InductorError: InvalidCxxCompiler: No working C++ compiler found in torch._inductor.config.cpp.cxx: (None, 'g++')
+E       
+E       Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+.venv/lib/python3.11/site-packages/torch/_inductor/cpp_builder.py:105: InductorError
+______________ test_warm_logbucket_node_bounds_sound_vs_exact_lp _______________
+
+    def test_warm_logbucket_node_bounds_sound_vs_exact_lp():
+        """The warm logbucket kernel is sound against the scipy LP oracle."""
+        pytest.importorskip("scipy")
+        from shared_slope_bab.bounding import (
+            build_problem as dual_build, problem_at_depth, get_lower_bound)
+        from shared_slope_bab.branch_and_bound import single_spec_bab as dverify
+        dev = _device()
+        state = _doc_state(dev)
+        problem = dual_build(state, np.array([1.0]), 0.0, list(range(4)), dev, _DT)
+        for depth in (1, 2, 3, 4):
+            F = problem_at_depth(problem, depth)
+            B = 1 << depth
+            for bb in range(B):
+                split_sides = [(bb >> j) & 1 for j in range(depth)]
+                ex = _exact_node_lp(problem, split_sides)
+                st = torch.tensor([split_sides], device=dev, dtype=torch.long)
+                z = torch.zeros(1, depth, device=dev, dtype=_DT)
+                dual = float(get_lower_bound(
+                    F, st, z, z, iteration=3, line_search_buckets=64)[0])
+                assert dual <= ex + 1e-6, ('warm dual>exact', split_sides, dual, ex)
+                if np.isfinite(ex):
+                    assert np.isfinite(dual), ('warm dual false +inf', split_sides, ex)
+>       verdict, info = dverify(
+            state, np.array([1.0]), 0.0, dev, timeout=10,
+            iteration=1, bab_dtype=_DT, verbose=False, line_search_buckets=64)
+
+complete_verifier/tests/test_shared_slope_bab.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+complete_verifier/shared_slope_bab/branch_and_bound.py:268: in single_spec_bab
+    compiled_lower_bound(Fw, sw, zw, zw.clone())
+.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:1038: in compile_wrapper
+    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1053: in _compile_fx_inner
+    raise InductorError(e, currentframe()).with_traceback(
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1037: in _compile_fx_inner
+    mb_compiled_graph = fx_codegen_and_compile(
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1798: in fx_codegen_and_compile
+    return scheme.codegen_and_compile(gm, example_inputs, inputs_to_check, graph_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:1570: in codegen_and_compile
+    compiled_module = graph.compile_to_module()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2499: in compile_to_module
+    return self._compile_to_module()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2505: in _compile_to_module
+    self.codegen_with_cpp_wrapper() if self.cpp_wrapper else self.codegen()
+                                                             ^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/graph.py:2441: in codegen
+    self.scheduler.codegen()
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6592: in codegen
+    self._codegen_partitions()
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6732: in _codegen_partitions
+    self._codegen(partition)
+.venv/lib/python3.11/site-packages/torch/_inductor/scheduler.py:6838: in _codegen
+    self.get_backend(device).codegen_node(node)
+.venv/lib/python3.11/site-packages/torch/_inductor/codegen/cpp.py:5319: in codegen_node
+    cpp_kernel_proxy = self.kernel_proxy_cls(kernel_group)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/codegen/cpp.py:4022: in __init__
+    self.picked_vec_isa: cpu_vec_isa.VecISA = cpu_vec_isa.pick_vec_isa()
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:550: in pick_vec_isa
+    _valid_vec_isa_list: list[VecISA] = valid_vec_isa_list()
+                                        ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:537: in valid_vec_isa_list
+    isa_list.extend(
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:537: in <genexpr>
+    isa_list.extend(
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:144: in __bool__
+    return self.__bool__impl(config.cpp.vec_isa_ok)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:154: in __bool__impl
+    return self.check_build(VecISA._avx_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:104: in check_build
+    extra=_get_isa_dry_compile_fingerprint(self._arch_flags),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpu_vec_isa.py:30: in _get_isa_dry_compile_fingerprint
+    compiler_info = get_compiler_version_info(get_cpp_compiler())
+                                              ^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/torch/_inductor/cpp_builder.py:392: in get_cpp_compiler
+    compiler = cpp_compiler_search(search)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+search = (None, 'g++')
+
+    @functools.lru_cache(1)
+    def cpp_compiler_search(search: str) -> str:
+        from torch._inductor.codecache import get_lock_dir, LOCK_TIMEOUT
+    
+        for cxx in search:
+            try:
+                if cxx is None:
+                    # gxx package is only available for Linux
+                    # according to https://anaconda.org/conda-forge/gxx/
+                    if sys.platform != "linux":
+                        continue
+                    # Do not install GXX by default
+                    if not os.getenv("TORCH_INDUCTOR_INSTALL_GXX"):
+                        continue
+                    from torch.utils._filelock import FileLock
+    
+                    lock_dir = get_lock_dir()
+                    lock = FileLock(
+                        os.path.join(lock_dir, "g++.lock"), timeout=LOCK_TIMEOUT
+                    )
+                    with lock:
+                        cxx = install_gcc_via_conda()
+                subprocess.check_output([cxx, "--version"])
+                return cxx
+            except (subprocess.SubprocessError, FileNotFoundError, ImportError):
+                continue
+>       raise exc.InvalidCxxCompiler
+E       torch._inductor.exc.InductorError: InvalidCxxCompiler: No working C++ compiler found in torch._inductor.config.cpp.cxx: (None, 'g++')
+E       
+E       Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+.venv/lib/python3.11/site-packages/torch/_inductor/cpp_builder.py:105: InductorError
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+test_bp_opt.py::TestCreateLookupTable::test_create_lookup_table_range_clamping
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/functional.py:505: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at /pytorch/aten/src/ATen/native/TensorShape.cpp:4381.)
+    return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+
+test_data_utils.py::TestMakeEpsTensor::test_tensor_returns_tensor
+test_data_utils.py::TestMakeEpsTensorEdgeCases::test_tensor_is_cloned
+test_data_utils.py::TestMakeEpsTensorEdgeCases::test_tensor_is_detached
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/data_utils.py:30: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    return torch.tensor(eps)
+
+test_data_utils.py::TestLoadSdpDataset::test_load_sdp_dataset_cifar_with_custom_epsilon
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/data_utils.py:50: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+    return image / rescaled_devs
+
+test_data_utils.py::TestLoadEranDataset::test_load_eran_dataset_with_custom_epsilon
+test_data_utils.py::TestLoadEranDatasetNormalization::test_mnist_eran_normalization_values
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/data_utils.py:252: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    eps_temp = torch.tensor(eps_temp / std).reshape(1, -1, 1, 1)
+
+test_data_utils.py::TestLoadEranDatasetNormalization::test_cifar_eran_normalization_values
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/data_utils.py:226: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+    eps_temp = torch.tensor(eps_temp / std).reshape(1, -1, 1, 1)
+
+test_data_utils.py::TestLoadEranDatasetNormalization::test_cifar_eran_normalization_values
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/data_utils.py:226: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    eps_temp = torch.tensor(eps_temp / std).reshape(1, -1, 1, 1)
+
+test_shared_slope_bab.py: 14 warnings
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+test_shared_slope_bab.py::test_build_relaxation_state_adam_sound_and_tightening_on_mlp
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/tests/test_shared_slope_bab.py:246: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert adam <= float(fx.min()) + 1e-6, (adam, float(fx.min()))
+
+test_shared_slope_bab.py::test_n_input_counts_the_coordinates_the_box_moves
+  /home/istaitih/patch-attacks/alpha-beta-CROWN/complete_verifier/auto_LiRPA/perturbations.py:308: UserWarning: The reduce argument of torch.scatter with Tensor src is deprecated and will be removed in a future PyTorch release. Use torch.scatter_reduce instead for more reduction options. (Triggered internally at /pytorch/aten/src/ATen/native/TensorAdvancedIndexing.cpp:226.)
+    self.x_L_sparse.scatter_(dim=-1, index=index, src=(x_L - lb).view(batch_size, -1), reduce='add')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED complete_verifier/tests/test_shared_slope_bab.py::test_factored_dual_certifies_doc_example
+FAILED complete_verifier/tests/test_shared_slope_bab.py::test_warm_logbucket_node_bounds_sound_vs_exact_lp
+ERROR complete_verifier/tests/test_check_counterexample.py
+2 failed, 2412 passed, 61 skipped, 26 warnings, 1 error, 36 subtests passed in 36.47s

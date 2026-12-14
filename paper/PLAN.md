@@ -31,7 +31,8 @@
   - `exp_configs/tutorial_examples/custom_cifar_data_element_bound.yaml`: the config that uses it
   - `bab.py`, `beta_CROWN_solver.py`: ReLU-split branch-and-bound
   - `input_split/`: input-space BaB. A patch has few perturbed dimensions with a huge range (`[0,1]`), which is where input splitting tends to work well.
-- [ ] Run the tests in `tests/` and keep a passing baseline. Re-run them after every change to the alpha-beta-CROWN code.
+- [x] Run the tests in `tests/` and keep a passing baseline. Re-run them after every change to the alpha-beta-CROWN code.
+  - Baseline (14/12, homeserver, unmodified fork b58d83c): 2,414 passed, 61 skipped, 1 collection error. `test_check_counterexample.py` imports `check_counterexample`, which is not in the 0.8.0 release. Two `shared_slope_bab` tests need `g++` for `torch.compile`; they pass once it is installed. Log: `results_gpu900/abcrown_tests.txt`.
 
 ## Phase 2: Patch specification
 
@@ -40,10 +41,10 @@
   - `data_min = data_max = x` outside the patch
   - `data_min = 0`, `data_max = 1` inside the patch (after mean/std normalization)
   - patch parameters `N`, `row`, `col` passed through the config
-- [ ] Sanity checks:
+- [x] Sanity checks:
   - [x] `N = 0` (no patch) must be verified for correctly classified images.
   - [x] PGD restricted to the patch: if it finds an attack, the verifier must never report "verified".
-  - [ ] Results agree with an equivalent VNNLIB spec on a few cases (`read_vnnlib.py`).
+  - [x] Results agree with an equivalent VNNLIB spec on a few cases (`read_vnnlib.py`). `patch/vnnlib_check.py`: 18/18 agree (3 verified + 3 falsified per network). `results_gpu900/vnnlib_check.csv`.
 - [x] Write the driver `patch/run_patch.py` (written, not yet run on GPU). It loops over images × patch sizes × positions and logs a CSV with:
   `net, img, label, N, row, col, result (verified/falsified/timeout/unknown), time, #BaB domains`
 

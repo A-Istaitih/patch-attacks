@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch Verification Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical explainer for two people learning their own verifier
+   IDEA a precision instrument: the input image as the specimen, the pipeline as a dial track
+   PICTURE the real 28x28 digit with its patch, redrawn live as PGD and BaB act on it, beside a 4-station track
+   COLOUR aluminium ground, black ink, orange pointer for counterexamples, blue for proofs
+   TYPE Geist 500 display + Geist text, Geist Mono for the terminal line
+   LAYOUT laptop: specimen + controls left, track + verdict right, stage cards below; phone: title, specimen, controls, track */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#0d0d0e,#ececee);--mute:light-dark(#5d6168,#9a9ea6);--rule:light-dark(#c9cbcf,#33363b);--hot:#ff4f00;--ok:light-dark(#1f5fd1,#6c9cff);--idle:light-dark(#b9bcc1,#45484e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:500;font-size:22px;letter-spacing:-.01em;margin:0 0 6px;line-height:1.2}
+p{margin:0 0 10px;max-width:68ch}
+.lede{color:var(--mute);font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:22px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.spec{background:#000;border-radius:6px;position:relative;aspect-ratio:1;max-width:520px;width:100%;cursor:crosshair;touch-action:none}
+.spec canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:6px}
+.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.7);color:#fff;font:500 14px Geist;padding:4px 9px;border-radius:4px}
+.tag b{color:var(--hot)}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:16px;max-width:520px}
+.ctl label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+select,input[type=number]{font:16px Geist;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--hot);min-height:44px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;color:var(--ink)!important}
+.chk input{width:20px;height:20px;accent-color:var(--hot)}
+.btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+button{font:500 15px Geist;min-height:44px;padding:0 18px;border-radius:5px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}
+button:hover{border-color:var(--hot)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-width:520px}
+.presets button{font-size:14px;min-height:38px;padding:0 12px;border-color:var(--rule)}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin:4px 0 18px}
+.track:before{content:"";position:absolute;left:10%;right:10%;top:21px;height:3px;background:var(--rule)}
+.st{text-align:center;position:relative;padding:0 4px}
+.dot{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:var(--bg);border:3px solid var(--idle);display:grid;place-items:center;font:600 15px Geist;color:var(--mute);transition:border-color .2s,background .2s}
+.st .nm{font-size:14px;font-weight:500;line-height:1.2}
+.st .sm{font-size:13px;color:var(--mute);line-height:1.3;margin-top:3px}
+.st.run .dot{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.st.pass .dot{border-color:var(--ok);color:var(--ok)}
+.st.hit .dot{border-color:var(--hot);background:var(--hot);color:#fff}
+.st.skip{opacity:.45}
+@media(prefers-reduced-motion:no-preference){.st.run .dot{animation:pulse 1s infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ink) 15%,transparent)}}
+.verdict{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:18px 20px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.02em;line-height:1}
+.big.v{color:var(--ok)}.big.f{color:var(--hot)}.big.t{color:var(--mute)}
+.term{font:14px/1.5 "Geist Mono",ui-monospace,monospace;background:#0d0d0e;color:#e6e6e6;border-radius:5px;padding:12px 14px;margin-top:14px;overflow-x:auto;white-space:pre}
+.term i{color:#ff8a4d;font-style:normal}
+.why{margin-top:12px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:18px 20px}
+.card.off{opacity:.5}
+.card .note{font-size:14px;color:var(--mute);margin-bottom:12px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;align-items:center;gap:10px;font-size:14px;margin:3px 0}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:14px;background:color-mix(in srgb,var(--idle) 35%,transparent);position:relative;border-radius:2px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--idle);border-radius:2px}
+.bar i.y{background:var(--ink)}.bar i.neg{background:var(--hot)}.bar i.pos{background:var(--ok)}
+.bar .z{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:50%}
+.fig{position:relative;height:170px;margin:6px 0 10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin:6px 0 12px}
+.nums div{font-size:13px;color:var(--mute)}
+.nums b{display:block;font-size:24px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.meter{height:12px;background:color-mix(in srgb,var(--idle) 35%,transparent);border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.r-verified{color:var(--ok);font-weight:600}.r-falsified{color:var(--hot);font-weight:600}.r-timeout{color:var(--mute);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:17px;font-weight:600;margin:0 0 4px}
+code{font:14px "Geist Mono",monospace;overflow-wrap:anywhere}
+.alt{background:var(--panel);border-top:1px solid var(--rule)}
+#load{color:var(--mute);font-size:14px}
+@media(max-width:600px){.track .sm{display:none}.dot{width:36px;height:36px}.track:before{top:17px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Patch verification, step by step</h1>
+<p class="lede">The real <code>mnist_6_100</code> weights run in your browser and go through the same order <code>abcrown.py</code> uses: check the clean prediction, try a PGD attack, bound with CROWN, then branch and bound. <span id="load">Loading network…</span></p>
+
+<div class="top">
+ <div>
+  <div class="spec" id="spec"><canvas id="cv" width="28" height="28"></canvas><div class="tag" id="tag">–</div></div>
+  <p class="hint">Orange box = the patch: every pixel inside may take any value in [0, 1]; pixels outside are frozen. Click the image to move the patch.</p>
+  <div class="ctl">
+   <div><label for="img">Image (ERAN MNIST index)</label><select id="img"></select></div>
+   <div><label for="n">Patch size N = <b id="nv">5</b></label><input type="range" id="n" min="0" max="10" value="5"></div>
+   <div><label for="pos">Position (row, col)</label><select id="pos"><option value="c">center</option><option value="m">set by click</option></select></div>
+   <div><label for="to">Timeout (seconds, browser)</label><input type="number" id="to" min="1" max="120" value="15"></div>
+   <div><label class="chk"><input type="checkbox" id="atk" checked> Run PGD attack first</label></div>
+   <div><label class="chk"><input type="checkbox" id="slow" checked> Animate</label></div>
+   <div class="btns"><button class="go" id="run">Run verification</button><button id="stop" disabled>Stop</button></div>
+  </div>
+  <div class="presets" id="presets"></div>
+ </div>
+ <div>
+  <div class="track" id="track"></div>
+  <div class="verdict">
+   <div class="big" id="big">Ready</div>
+   <div class="term" id="term">$ python patch/run_patch.py --nets mnist_6_100 --img 0 --sizes 5</div>
+   <div class="why" id="why">Press Run. Your terminal runs (img 0, N = 5…10) all stop at station 2: the attack finds a patch that flips the digit, so branch and bound never starts and <code>domains=</code> stays empty.</div>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<div class="cards">
+ <div class="card" id="c1"><h2>1 · Clean prediction</h2><div class="note">The network must classify the untouched image correctly, otherwise there is nothing to verify.</div><div id="logits"></div></div>
+ <div class="card" id="c2"><h2>2 · PGD attack inside the patch</h2><div class="note">Gradient steps on the patch pixels to push the margin <i>score(true) − score(other)</i> below 0. If it goes negative, that patch is a real counterexample: <b>falsified</b>, done.</div>
+  <div class="nums"><div>Restarts used<b id="pr">–</b></div><div>Steps<b id="ps">–</b></div><div>Best margin<b id="pm">–</b></div></div>
+  <div class="fig"><svg id="pfig"></svg></div></div>
+ <div class="card" id="c3"><h2>3 · CROWN bounds over the whole patch</h2><div class="note">One backward pass gives a guaranteed lower bound on each margin for <i>every</i> patch at once. All bounds above 0 means <b>verified</b>. A bound below 0 proves nothing: the relaxation may just be too loose.</div>
+  <div id="bounds"></div><div class="nums" id="unst" style="margin-top:14px"></div></div>
+ <div class="card" id="c4"><h2>4 · Branch and bound</h2><div class="note">Split a patch pixel's range in half, bound each half with CROWN again, drop halves that are proved, keep splitting the rest. Each half is a <b>domain</b>, the number your CSV logs.</div>
+  <div class="nums"><div>Domains visited<b id="bd">–</b></div><div>Open<b id="bo">–</b></div><div>Worst bound<b id="bw">–</b></div></div>
+  <div style="font-size:13px;color:var(--mute);margin-bottom:4px">Share of all possible patches proved safe: <b id="bvp">0%</b></div><div class="meter"><i id="bv"></i></div>
+  <div class="fig"><svg id="bfig"></svg></div></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Sweep N for this image</h2>
+<p>Runs N = 0 to 10 at the current position (no animation, 10 s limit each). Look for the size where the answer flips from verified to falsified, and for timeouts in between: those are the hard instances your splitting algorithm targets.</p>
+<div class="btns" style="margin:12px 0"><button class="go" id="sweep">Run sweep</button></div>
+<div class="scroll"><table><thead><tr><th>N</th><th>Position</th><th>Result</th><th>Decided by</th><th>CROWN worst bound</th><th>Unstable ReLUs</th><th>Domains</th><th>Time</th></tr></thead><tbody id="sw"><tr><td colspan="8" style="color:var(--mute)">No sweep yet.</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Reading your output line</h2>
+<div class="cols" style="margin-top:14px">
+ <div><h3><code>falsified in 0.9s</code></h3><p><code>abcrown.py</code> reported <code>unsafe-pgd</code>: station 2 found a counterexample. Time is short because only the attack ran. Your config sets <code>attack.pgd_order: before</code> and <code>pgd_restarts: 100</code>.</p></div>
+ <div><h3><code>domains=</code> (empty)</h3><p><code>run_patch.py</code> sums <code>bab_ret</code> from the results pickle. That list is filled only when station 4 runs, so it is empty for anything decided by the attack or by CROWN alone. Not a bug.</p></div>
+ <div><h3><code>@(11,11)</code></h3><p>Top-left corner of the patch, from <code>center_position(N) = (28 − N) // 2</code>. The patch covers rows and columns 11 to 15 for N = 5.</p></div>
+ <div><h3>What would make BaB run</h3><p>An instance the attack can't break and plain bounds can't prove. On image 0 that boundary is N = 3 / 4; try the presets above, or sweep other images, to find instances in that gap.</p></div>
+</div>
+<h2 style="margin-top:26px">Where this simulator simplifies</h2>
+<p>It uses plain CROWN with the adaptive ReLU slope; alpha-beta-CROWN first optimises those slopes (alpha-CROWN), so its bounds are tighter and it proves some cases this page cannot. Your config branches on ReLU neurons with beta-CROWN, batching 1024 domains on the GPU; this page splits patch pixels instead (input splitting, the Phase 4 / 5 idea), because the splits are visible on the image. PGD here uses 50 steps of size 0.1 with up to 100 restarts. Verdicts on clear cases match; domain counts and times will not.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=28;let NET=null,IM=[],LB=[],busy=false,stopFlag=false,mpos=[11,11];
+const STN=[['Clean check','correct label?'],['PGD attack','find a bad patch'],['CROWN','bound all patches'],['Branch & bound','split, re-bound'],['Verdict','write CSV row']];
+$('track').innerHTML=STN.map((s,i)=>`<div class="st" id="s${i}"><div class="dot">${i<4?i+1:'✓'}</div><div class="nm">${s[0]}</div><div class="sm">${s[1]}</div></div>`).join('');
+const PRE=[['Your run: img 0, N=5',0,5],['Proved by CROWN: img 0, N=3',0,3],['Needs branching: img 6, N=3',6,3],['Harder: img 3, N=4',3,4],['Likely timeout: img 4, N=4',4,4]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+const stage=(i,c)=>{$('s'+i).className='st '+(c||'')};
+const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(Math.abs(v)<10?2:1);
+const pause=()=>new Promise(r=>setTimeout(r,0));
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+
+function cfg(){const img=+$('img').value,N=+$('n').value;let r,c;if($('pos').value==='c'){r=c=(S-N)>>1}else{r=Math.min(mpos[0],S-N);c=Math.min(mpos[1],S-N)}return{img,N,row:r,col:c}}
+// --- problem in reduced space: only patch pixels are variables ---
+function build({img,N,row,col}){
+ const x=IM[img],P=[];for(let r=row;r<row+N;r++)for(let c=col;c<col+N;c++)P.push(r*S+c);
+ const L0=NET[0],n=P.length,W=new Float64Array(L0.out*n),b=new Float64Array(L0.out);
+ for(let i=0;i<L0.out;i++){let s=L0.b[i];const o=i*784;for(let j=0;j<784;j++)s+=L0.W[o+j]*x[j];for(let k=0;k<n;k++){const w=L0.W[o+P[k]];W[i*n+k]=w;s-=w*x[P[k]]}b[i]=s}
+ return{x,y:LB[img],P,L:[{W,b,out:L0.out,inn:n},...NET.slice(1)]};
+}
+function fwd(Q,p){let h=p;const pre=[];Q.L.forEach((L,k)=>{const z=new Float64Array(L.out);for(let i=0;i<L.out;i++){let s=L.b[i];const o=i*L.inn;for(let j=0;j<L.inn;j++)s+=L.W[o+j]*h[j];z[i]=s}if(k<Q.L.length-1){pre.push(z);h=z.map(v=>v>0?v:0)}else h=z});return{out:h,pre}}
+function margin(out,y){let m=Infinity,j=-1;for(let k=0;k<10;k++)if(k!==y&&out[y]-out[k]<m){m=out[y]-out[k];j=k}return[m,j]}
+function grad(Q,p,y,j){const{pre}=fwd(Q,p);let g=new Float64Array(10);g[y]=1;g[j]=-1;for(let k=Q.L.length-1;k>=0;k--){const L=Q.L[k],ng=new Float64Array(L.inn);for(let i=0;i<L.out;i++){const a=g[i];if(!a)continue;const o=i*L.inn;for(let t=0;t<L.inn;t++)ng[t]+=a*L.W[o+t]}if(k>0){const z=pre[k-1];for(let t=0;t<L.inn;t++)if(z[t]<=0)ng[t]=0}g=ng}return g}
+function backward(Q,A,r,k,B,lo,hi){
+ const c=new Float64Array(r);let cur=A,dim=Q.L[k].out;
+ for(let i=k;i>=0;i--){const L=Q.L[i];
+  if(i<k){const[l,u]=B[i];for(let j=0;j<dim;j++){if(l[j]>=0)continue;const dead=u[j]<=0,s=dead?0:u[j]/(u[j]-l[j]),sl=dead?0:(u[j]>-l[j]?1:0);
+    for(let q=0;q<r;q++){const ix=q*dim+j,a=cur[ix];if(!a)continue;if(a>0)cur[ix]=a*sl;else{c[q]-=a*l[j]*s;cur[ix]=a*s}}}}
+  const nA=new Float64Array(r*L.inn);
+  for(let q=0;q<r;q++){const qb=q*dim,nb=q*L.inn;for(let o=0;o<dim;o++){const a=cur[qb+o];if(!a)continue;c[q]+=a*L.b[o];const w=o*L.inn;for(let t=0;t<L.inn;t++)nA[nb+t]+=a*L.W[w+t]}}
+  cur=nA;dim=L.inn}
+ const lb=new Float64Array(r);for(let q=0;q<r;q++){let s=c[q];for(let t=0;t<dim;t++){const a=cur[q*dim+t];s+=a>0?a*lo[t]:a*hi[t]}lb[q]=s}
+ return{lb,A:cur};
+}
+function crown(Q,lo,hi){const B=[],nl=Q.L.length;let unst=[];
+ for(let k=0;k<nl-1;k++){const n=Q.L[k].out,A=new Float64Array(2*n*n);for(let i=0;i<n;i++){A[i*n+i]=1;A[(n+i)*n+i]=-1}
+  const{lb}=backward(Q,A,2*n,k,B,lo,hi),l=lb.slice(0,n),u=lb.slice(n).map(v=>-v);B.push([l,u]);let c=0;for(let i=0;i<n;i++)if(l[i]<0&&u[i]>0)c++;unst.push(c)}
+ const cls=[...Array(10).keys()].filter(j=>j!==Q.y),C=new Float64Array(9*10);cls.forEach((j,q)=>{C[q*10+Q.y]=1;C[q*10+j]=-1});
+ const{lb,A}=backward(Q,C,9,nl-1,B,lo,hi);let w=0;for(let q=1;q<9;q++)if(lb[q]<lb[w])w=q;
+ return{lb,A,cls,unst,worst:lb[w],wq:w};
+}
+let rng=1;const rnd=()=>(rng=rng*16807%2147483647)/2147483647;
+
+// --- drawing ---
+const cv=$('cv'),cx=cv.getContext('2d');
+function draw(K,p,lo,hi){const x=IM[K.img],d=cx.createImageData(S,S);const inP=new Map();if(K.P)K.P.forEach((ix,k)=>inP.set(ix,k));
+ for(let i=0;i<784;i++){let v=x[i],k=inP.get(i);if(k!==undefined&&p)v=p[k];
+  const g=Math.round(v*255);d.data.set([g,g,g,255],i*4)}
+ cx.putImageData(d,0,0);
+ if(!p&&lo&&K.P){K.P.forEach((ix,k)=>{const r=ix/S|0,c=ix%S;const a=Math.round(lo[k]*255),b=Math.round(hi[k]*255);const g=cx.createLinearGradient(c,r,c,r+1);g.addColorStop(0,`rgb(${a},${a},${a})`);g.addColorStop(.5,`rgb(${a},${a},${a})`);g.addColorStop(.5,`rgb(${b},${b},${b})`);g.addColorStop(1,`rgb(${b},${b},${b})`);cx.fillStyle=g;cx.fillRect(c,r,1,1)})}
+ if(K.N){cx.strokeStyle='#ff4f00';cx.lineWidth=.25;cx.strokeRect(K.col+.125,K.row+.125,K.N-.25,K.N-.25)}
+}
+function tag(t){$('tag').innerHTML=t}
+function preview(){if(!NET||busy)return;const K=cfg(),Q=build(K);K.P=Q.P;const lo=new Float64Array(Q.P.length),hi=lo.map(()=>1);draw(K,null,lo,hi);
+ tag(`label ${Q.y} · N=${K.N} @(${K.row},${K.col})`);$('nv').textContent=K.N}
+function logits(out,y){const mx=Math.max(...out),mn=Math.min(...out,0);$('logits').innerHTML=[...out].map((v,k)=>`<div class="row"><span>class ${k}${k===y?' (true)':''}</span><div class="bar"><i class="${k===y?'y':''}" style="left:0;width:${Math.max(1,(v-mn)/(mx-mn)*100)}%"></i></div><span class="v">${v.toFixed(2)}</span></div>`).join('')}
+function boundsRows(R,y){const m=Math.max(1,...[...R.lb].map(Math.abs));$('bounds').innerHTML=R.cls.map((j,q)=>{const v=R.lb[q],w=Math.abs(v)/m*50;return`<div class="row"><span>${y} vs ${j}</span><div class="bar"><span class="z"></span><i class="${v>0?'pos':'neg'}" style="left:${v>0?50:50-w}%;width:${Math.max(w,.5)}%"></i></div><span class="v">${fmt(v)}</span></div>`}).join('');
+ $('unst').innerHTML=R.unst.map((u,i)=>`<div>Layer ${i+1} unstable<b>${u}/100</b></div>`).join('')}
+function line(svg,series,label){const W=svg.clientWidth,H=svg.clientHeight,m={l:46,r:12,t:10,b:22};const all=series.flat();if(!all.length){svg.innerHTML='';return}
+ let lo=Math.min(0,...all),hi=Math.max(0,...all);if(hi-lo<1e-9)hi=lo+1;const n=Math.max(...series.map(s=>s.length),2);
+ const X=i=>m.l+i/(n-1)*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ const paths=series.map((s,si)=>`<path d="${s.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="${si===series.length-1?'var(--ink)':'var(--idle)'}" stroke-width="${si===series.length-1?2:1}"/>`).join('');
+ svg.innerHTML=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--hot)" stroke-dasharray="4 3"/><text x="${m.l-6}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${m.l-6}" y="${m.t+10}" text-anchor="end">${hi.toFixed(1)}</text><text x="${m.l-6}" y="${H-m.b}" text-anchor="end">${lo.toFixed(1)}</text>${paths}<text x="${W-m.r}" y="${H-4}" text-anchor="end">${label}</text>`}
+let pSeries=[],bSeries=[];
+const ro=new ResizeObserver(()=>{line($('pfig'),pSeries,'step');line($('bfig'),[bSeries],'domains visited')});ro.observe($('pfig'));
+
+// --- the pipeline ---
+async function verify(K,anim,timeout){
+ const t0=performance.now(),Q=build(K);K.P=Q.P;const n=Q.P.length,res={N:K.N,row:K.row,col:K.col,domains:'',crown:null,unst:null};
+ const tick=async()=>{if(anim)await frame();else await pause()};
+ const done=(r,by,why)=>Object.assign(res,{result:r,by,why,time:(performance.now()-t0)/1000});
+ // 1 clean
+ if(anim){[0,1,2,3,4].forEach(i=>stage(i));stage(0,'run');pSeries=[];bSeries=[];line($('pfig'),[], '');line($('bfig'),[],'');$('bounds').innerHTML='';$('unst').innerHTML='';['pr','ps','pm','bd','bo','bw'].forEach(i=>$(i).textContent='–');$('bv').style.width='0';$('bvp').textContent='0%';['c2','c3','c4'].forEach(c=>$(c).classList.remove('off'))}
+ const clean=fwd(Q,Q.P.map(i=>Q.x[i]));if(anim){logits(clean.out,Q.y);draw(K,Q.P.map(i=>Q.x[i]));await tick()}
+ if(margin(clean.out,Q.y)[0]<=0)return done('falsified','clean check','The clean image is already misclassified.');
+ if(anim)stage(0,'pass');
+ // 2 PGD
+ if($('atk').checked&&n){if(anim)stage(1,'run');rng=12345;let steps=0;
+  for(let r=0;r<100;r++){const p=Float64Array.from(Q.P,(ix)=>r?rnd():Q.x[ix]);const ser=[];
+   for(let s=0;s<50;s++){steps++;const o=fwd(Q,p).out,[m,j]=margin(o,Q.y);ser.push(m);
+    if(m<0){if(anim){pSeries.push(ser);line($('pfig'),pSeries,'step');$('pr').textContent=r+1;$('ps').textContent=steps;$('pm').textContent=fmt(m);draw(K,p);tag(`network says <b>${j}</b> (true ${Q.y})`);stage(1,'hit');[2,3].forEach(i=>stage(i,'skip'));['c3','c4'].forEach(c=>$(c).classList.add('off'));logits(o,Q.y)}
+      return done('falsified','PGD attack',`Restart ${r+1}, step ${s+1}: this patch makes the network answer ${j} instead of ${Q.y}. A concrete counterexample, so the answer is falsified and stations 3 and 4 never run.`)}
+    const g=grad(Q,p,Q.y,j);for(let k=0;k<n;k++)p[k]=Math.min(1,Math.max(0,p[k]-.1*Math.sign(g[k])));
+    if(anim&&s%5===0){draw(K,p);$('pm').textContent=fmt(m);$('pr').textContent=r+1;$('ps').textContent=steps;await frame()}
+    if(stopFlag)return done('timeout','stopped','Stopped by you.')}
+   if(anim){pSeries.push(ser);if(pSeries.length>12)pSeries.shift();line($('pfig'),pSeries,'step')}
+   if(!anim&&r%10===0)await pause()}
+  if(anim)stage(1,'pass')}else if(anim){stage(1,'skip');$('c2').classList.add('off')}
+ // 3 CROWN
+ if(anim)stage(2,'run');let lo=new Float64Array(n),hi=lo.map(()=>1);const R=crown(Q,lo,hi);res.crown=R.worst;res.unst=R.unst.reduce((a,b)=>a+b,0);
+ if(anim){draw(K,null,lo,hi);tag('every patch at once: top = low end, bottom = high end');boundsRows(R,Q.y);await tick()}
+ if(R.worst>0){if(anim){stage(2,'pass');stage(3,'skip');$('c4').classList.add('off')}return done('verified','CROWN',`Every margin lower bound is positive (worst ${fmt(R.worst)}), so no patch can change the answer. Proved without branching.`)}
+ if(anim)stage(2,'hit');
+ // 4 BaB (input split, worst domain first)
+ if(anim)stage(3,'run');let heap=[{lo,hi,R,vol:1}],visited=0,proved=0;const lim=timeout*1000;
+ const take=()=>{let b=0;for(let i=1;i<heap.length;i++)if(heap[i].R.worst<heap[b].R.worst)b=i;return heap.splice(b,1)[0]};
+ while(heap.length){
+  if(performance.now()-t0>lim||stopFlag){res.domains=visited;return done('timeout','branch & bound',`${visited} domains visited, ${heap.length} still open, ${(proved*100).toFixed(1)}% of the patch space proved. The rest is undecided at the timeout.`)}
+  const D=take();visited++;const q=D.R.wq,Aw=D.R.A;let s=0,best=-1;for(let t=0;t<n;t++){const sc=Math.abs(Aw[q*n+t])*(D.hi[t]-D.lo[t]);if(sc>best){best=sc;s=t}}
+  const mid=(D.lo[s]+D.hi[s])/2;
+  for(const [a,b] of [[D.lo[s],mid],[mid,D.hi[s]]]){const l2=D.lo.slice(),h2=D.hi.slice();l2[s]=a;h2[s]=b;const R2=crown(Q,l2,h2),vol=D.vol/2;
+   if(R2.worst>0){proved+=vol;continue}
+   const c1=Float64Array.from({length:n},(_,t)=>{const a2=R2.A[R2.wq*n+t];return a2>0?l2[t]:h2[t]}),c2=l2.map((v,t)=>(v+h2[t])/2);
+   for(const cand of[c1,c2]){const o=fwd(Q,cand).out,[m,j]=margin(o,Q.y);if(m<0){res.domains=visited;if(anim){draw(K,cand);tag(`network says <b>${j}</b> (true ${Q.y})`);stage(3,'hit')}return done('falsified','branch & bound',`Found inside a split region after ${visited} domains: this patch makes the network answer ${j}.`)}}
+   heap.push({lo:l2,hi:h2,R:R2,vol})}
+  if(anim&&(visited%3===0||!heap.length)){const w=heap.length?Math.min(...heap.map(h=>h.R.worst)):0;bSeries.push(w);$('bd').textContent=visited;$('bo').textContent=heap.length;$('bw').textContent=heap.length?fmt(w):'–';$('bv').style.width=(proved*100)+'%';$('bvp').textContent=(proved*100).toFixed(1)+'%';line($('bfig'),[bSeries],'domains visited');if(heap.length){const h=heap[0];draw(K,null,h.lo,h.hi)}await frame()}
+  else if(!anim&&visited%20===0)await pause()}
+ res.domains=visited;if(anim){$('bd').textContent=visited;$('bo').textContent=0;$('bv').style.width='100%';$('bvp').textContent='100%';stage(3,'pass')}
+ return done('verified','branch & bound',`Splitting into ${visited} domains made every piece provable: all patches are safe.`);
+}
+function show(K,r){const cls={verified:'v',falsified:'f',timeout:'t'}[r.result];$('big').className='big '+cls;$('big').textContent=r.result;
+ $('term').innerHTML=`mnist_6_100 img=${K.img} N=${K.N} @(${K.row},${K.col}): <i>${r.result}</i> in ${r.time.toFixed(1)}s domains=${r.domains}`;
+ $('why').textContent=`Decided by ${r.by}. ${r.why}`;stage(4,r.result==='verified'?'pass':r.result==='falsified'?'hit':'')}
+function lock(b){busy=b;$('run').disabled=b;$('sweep').disabled=b;$('stop').disabled=!b;stopFlag=false}
+$('run').onclick=async()=>{if(busy||!NET)return;lock(true);const K=cfg();$('big').className='big';$('big').textContent='Running…';$('why').textContent='';
+ const r=await verify(K,$('slow').checked,+$('to').value||15);show(K,r);lock(false)};
+$('stop').onclick=()=>{stopFlag=true};
+$('sweep').onclick=async()=>{if(busy||!NET)return;lock(true);const rows=[];const base=cfg();
+ for(let N=0;N<=10;N++){const K={...base,N};if($('pos').value==='c'){K.row=K.col=(S-N)>>1}else{K.row=Math.min(mpos[0],S-N);K.col=Math.min(mpos[1],S-N)}
+  $('sw').innerHTML=rows.join('')+`<tr><td colspan="8" style="color:var(--mute)">Running N = ${N}…</td></tr>`;const r=await verify(K,false,10);
+  rows.push(`<tr><td class="n">${N}</td><td>(${K.row},${K.col})</td><td class="r-${r.result}">${r.result}</td><td>${r.by}</td><td class="n">${r.crown==null?'not run':fmt(r.crown)}</td><td class="n">${r.unst==null?'–':r.unst}</td><td class="n">${r.domains===''?'(empty)':r.domains}</td><td class="n">${r.time.toFixed(2)} s</td></tr>`);if(stopFlag)break}
+ $('sw').innerHTML=rows.join('');lock(false)};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const p=PRE[+b.dataset.p];$('img').value=p[1];$('n').value=p[2];$('pos').value='c';preview();$('run').click()};
+['img','n','pos'].forEach(i=>$(i).addEventListener('input',preview));
+$('spec').addEventListener('pointerdown',e=>{if(busy)return;const r=$('spec').getBoundingClientRect(),N=+$('n').value;mpos=[Math.max(0,Math.min(S-N,Math.floor((e.clientY-r.top)/r.height*S-N/2+.5))),Math.max(0,Math.min(S-N,Math.floor((e.clientX-r.left)/r.width*S-N/2+.5)))];$('pos').value='m';preview()});
+
+// --- load real weights ---
+(async()=>{try{const res=await fetch('data.json');const reader=res.body.getReader();let got=0,parts=[];
+ for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`Loading network… ${(got/1e6).toFixed(1)} MB`}
+ const d=JSON.parse(await new Blob(parts).text());
+ NET=d.layers.map(l=>{const out=l.W.length,inn=l.W[0].length,W=new Float64Array(out*inn);l.W.forEach((r,i)=>W.set(r,i*inn));return{W,b:Float64Array.from(l.b),out,inn}});
+ IM=d.images.map(a=>Float64Array.from(a));LB=d.labels;
+ $('img').innerHTML=LB.map((y,i)=>`<option value="${i}">${i} (digit ${y})</option>`).join('');
+ $('load').textContent='6 layers, 100 ReLUs each, 20 test images.';preview()}catch(e){$('load').textContent='Could not load data.json: '+e.message}})();
+}
+</script>
+</body>
+</html>

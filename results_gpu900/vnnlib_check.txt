@@ -1,0 +1,19 @@
+mnist_6_100 img=1 N=4: loader=verified vnnlib=verified (2.5s) OK
+mnist_6_100 img=10 N=4: loader=verified vnnlib=verified (11.1s) OK
+mnist_6_100 img=11 N=4: loader=verified vnnlib=verified (2.5s) OK
+mnist_6_100 img=0 N=5: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_6_100 img=2 N=5: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_6_100 img=5 N=5: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_9_200 img=1 N=3: loader=verified vnnlib=verified (4.0s) OK
+mnist_9_200 img=3 N=3: loader=verified vnnlib=verified (3.9s) OK
+mnist_9_200 img=9 N=3: loader=verified vnnlib=verified (4.0s) OK
+mnist_9_200 img=0 N=4: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_9_200 img=10 N=4: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_9_200 img=15 N=4: loader=falsified vnnlib=falsified (0.1s) OK
+mnist_conv_small img=23 N=6: loader=verified vnnlib=verified (17.2s) OK
+mnist_conv_small img=30 N=6: loader=verified vnnlib=verified (19.2s) OK
+mnist_conv_small img=1 N=5: loader=verified vnnlib=verified (11.6s) OK
+mnist_conv_small img=0 N=7: loader=falsified vnnlib=falsified (0.3s) OK
+mnist_conv_small img=1 N=7: loader=falsified vnnlib=falsified (0.3s) OK
+mnist_conv_small img=2 N=7: loader=falsified vnnlib=falsified (0.0s) OK
+18/18 agree
