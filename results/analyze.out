@@ -1,0 +1,66 @@
+/home/user/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+INFO     11:39:19     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+/home/user/patch-attacks/patch/analyze_bounds.py:64: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(lb[0].min()), unstable, total, lA[worst] * self.std  # A in pixel units
+mnist_6_100 0 done
+mnist_6_100 1 done
+mnist_6_100 2 done
+mnist_6_100 3 done
+mnist_6_100 4 done
+mnist_6_100 5 done
+mnist_6_100 6 done
+mnist_6_100 7 done
+mnist_6_100 9 done
+mnist_6_100 10 done
+mnist_6_100 11 done
+mnist_6_100 15 done
+mnist_6_100 17 done
+mnist_6_100 18 done
+mnist_6_100 21 done
+mnist_6_100 23 done
+mnist_6_100 30 done
+mnist_6_100 35 done
+mnist_6_100 61 done
+mnist_6_100 84 done
+mnist_9_200 0 done
+mnist_9_200 1 done
+mnist_9_200 2 done
+mnist_9_200 3 done
+mnist_9_200 4 done
+mnist_9_200 5 done
+mnist_9_200 6 done
+mnist_9_200 7 done
+mnist_9_200 9 done
+mnist_9_200 10 done
+mnist_9_200 11 done
+mnist_9_200 15 done
+mnist_9_200 17 done
+mnist_9_200 18 done
+mnist_9_200 21 done
+mnist_9_200 23 done
+mnist_9_200 30 done
+mnist_9_200 35 done
+mnist_9_200 61 done
+mnist_9_200 84 done
+mnist_conv_small 0 done
+mnist_conv_small 1 done
+mnist_conv_small 2 done
+mnist_conv_small 3 done
+mnist_conv_small 4 done
+mnist_conv_small 5 done
+mnist_conv_small 6 done
+mnist_conv_small 7 done
+mnist_conv_small 9 done
+mnist_conv_small 10 done
+mnist_conv_small 11 done
+mnist_conv_small 15 done
+mnist_conv_small 17 done
+mnist_conv_small 18 done
+mnist_conv_small 21 done
+mnist_conv_small 23 done
+mnist_conv_small 30 done
+mnist_conv_small 35 done
+mnist_conv_small 61 done
+mnist_conv_small 84 done

@@ -1,0 +1,6 @@
+net,img,label,N,row,col,result,time,domains,raw_status,timeout
+mnist_conv_small,1,2,6,11,11,timeout,188.69,937,unknown,120.0
+mnist_conv_small,4,4,6,11,11,timeout,192.05,987,unknown,120.0
+mnist_conv_small,21,6,6,11,11,timeout,129.34,585,unknown,120.0
+mnist_conv_small,23,5,6,11,11,timeout,164.05,708,unknown,120.0
+mnist_conv_small,30,3,6,11,11,timeout,205.16,800,unknown,120.0

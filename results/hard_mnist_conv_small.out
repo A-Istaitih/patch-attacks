@@ -1,0 +1,22 @@
+mnist_conv_small N=6 hard images: 1 4 21 23 30 
+mnist_conv_small img=1 N=6 @(11,11): timeout in 188.7s domains=937
+mnist_conv_small img=4 N=6 @(11,11): timeout in 192.1s domains=987
+mnist_conv_small img=21 N=6 @(11,11): timeout in 129.3s domains=585
+mnist_conv_small img=23 N=6 @(11,11): timeout in 164.0s domains=708
+mnist_conv_small img=30 N=6 @(11,11): timeout in 205.2s domains=800
+/home/user/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+INFO     12:12:38     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+mnist_conv_small img=1 N=6 split-sens: verified in 18.71s nodes=0 crown=0 bab=1/1 depth=0
+mnist_conv_small img=1 N=6 split-middle: verified in 15.94s nodes=0 crown=0 bab=1/1 depth=0
+/home/user/patch-attacks/patch/split_patch.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(lb[0].min()), unstable, total, lA[worst] / self.std
+mnist_conv_small img=4 N=6 split-sens: timeout in 120.77s nodes=13 crown=0 bab=0/11 depth=13
+mnist_conv_small img=4 N=6 split-middle: timeout in 120.38s nodes=13 crown=0 bab=2/11 depth=11
+mnist_conv_small img=21 N=6 split-sens: timeout in 120.46s nodes=14 crown=0 bab=4/12 depth=8
+mnist_conv_small img=21 N=6 split-middle: timeout in 120.93s nodes=16 crown=0 bab=7/13 depth=5
+mnist_conv_small img=23 N=6 split-sens: verified in 11.95s nodes=0 crown=0 bab=1/1 depth=0
+mnist_conv_small img=23 N=6 split-middle: verified in 11.54s nodes=0 crown=0 bab=1/1 depth=0
+mnist_conv_small img=30 N=6 split-sens: verified in 11.91s nodes=0 crown=0 bab=1/1 depth=0
+mnist_conv_small img=30 N=6 split-middle: verified in 11.57s nodes=0 crown=0 bab=1/1 depth=0

@@ -1,0 +1,13 @@
+/home/user/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+INFO     12:48:00     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+/home/user/patch-attacks/patch/split_patch.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(lb[0].min()), unstable, total, lA[worst] / self.std
+mnist_6_100 img=2 N=4 split-sens: timeout in 600.70s nodes=70 crown=0 bab=27/68 depth=21
+mnist_6_100 img=3 N=4 split-sens: verified in 124.23s nodes=36 crown=1 bab=18/22 depth=7
+mnist_6_100 img=4 N=4 split-sens: timeout in 600.52s nodes=78 crown=0 bab=38/73 depth=8
+mnist_6_100 img=5 N=4 split-sens: timeout in 600.46s nodes=70 crown=0 bab=31/68 depth=12
+mnist_6_100 img=7 N=4 split-sens: timeout in 600.53s nodes=68 crown=0 bab=29/66 depth=15
+mnist_6_100 img=18 N=4 split-sens: verified in 287.63s nodes=54 crown=0 bab=28/41 depth=7
+mnist_6_100 img=61 N=4 split-sens: timeout in 599.76s nodes=69 crown=0 bab=31/67 depth=16

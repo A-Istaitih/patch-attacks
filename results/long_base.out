@@ -1,0 +1,7 @@
+mnist_6_100 img=2 N=4 @(12,12): timeout in 603.5s domains=374968
+mnist_6_100 img=3 N=4 @(12,12): timeout in 600.3s domains=483512
+mnist_6_100 img=4 N=4 @(12,12): timeout in 602.5s domains=485560
+mnist_6_100 img=5 N=4 @(12,12): timeout in 601.5s domains=430264
+mnist_6_100 img=7 N=4 @(12,12): timeout in 602.4s domains=430264
+mnist_6_100 img=18 N=4 @(12,12): timeout in 601.2s domains=514232
+mnist_6_100 img=61 N=4 @(12,12): timeout in 601.9s domains=479416

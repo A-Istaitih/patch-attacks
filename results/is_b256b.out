@@ -1,0 +1,3 @@
+mnist_9_200 img=7 N=3 @(12,12): error in 102.6s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_b256b_runs/mnist_9_200_img7_N3_r12_c12.log]
+mnist_9_200 img=18 N=3 @(12,12): error in 88.1s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_b256b_runs/mnist_9_200_img18_N3_r12_c12.log]
+mnist_9_200 img=61 N=3 @(12,12): error in 63.6s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_b256b_runs/mnist_9_200_img61_N3_r12_c12.log]
