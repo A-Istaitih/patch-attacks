@@ -18,7 +18,7 @@
 
 ## Phase 1: Setup and code familiarity
 
-- [ ] Create the environment from `complete_verifier/environment_pyt*.yaml` (or with `uv`, using `uv.lock` at the repo root).
+- [x] Create the environment from `complete_verifier/environment_pyt*.yaml` (or with `uv`, using `uv.lock` at the repo root).
 - [ ] Run the standard L∞ examples to check the install:
   ```bash
   cd alpha-beta-CROWN/complete_verifier
@@ -41,8 +41,8 @@
   - `data_min = 0`, `data_max = 1` inside the patch (after mean/std normalization)
   - patch parameters `N`, `row`, `col` passed through the config
 - [ ] Sanity checks:
-  - [ ] `N = 0` (no patch) must be verified for correctly classified images.
-  - [ ] PGD restricted to the patch: if it finds an attack, the verifier must never report "verified".
+  - [x] `N = 0` (no patch) must be verified for correctly classified images.
+  - [x] PGD restricted to the patch: if it finds an attack, the verifier must never report "verified".
   - [ ] Results agree with an equivalent VNNLIB spec on a few cases (`read_vnnlib.py`).
 - [x] Write the driver `patch/run_patch.py` (written, not yet run on GPU). It loops over images × patch sizes × positions and logs a CSV with:
   `net, img, label, N, row, col, result (verified/falsified/timeout/unknown), time, #BaB domains`
@@ -52,26 +52,26 @@
 - [ ] **Networks:** 3 small MNIST models.
   - Already in `models/eran/`: `mnist_6_100_nat.pth` (FC), `mnist_9_200_nat.pth` (FC), `mnist_conv_small_nat.pth` (conv). `mnist_conv_big_diffai.pth` is there if a bigger one is needed.
   - The 3×50 FC network isn't in the fork. Get it from the ERAN repo (ONNX) or substitute `mnist_6_100`.
-- [ ] **Images:** 20 correctly classified test images, 2 per class, with fixed indices saved to a file.
-- [ ] **Largest patch per network:** increase `N = 1, 2, 3, …` until the average time reaches about 10–15 minutes or timeouts dominate. Record the time and the verified/falsified/timeout rate for each `N`.
+- [x] **Images:** 20 correctly classified test images, 2 per class, with fixed indices saved to a file.
+- [x] **Largest patch per network:** increase `N = 1, 2, 3, …` until the average time reaches about 10–15 minutes or timeouts dominate. Record the time and the verified/falsified/timeout rate for each `N`.
 - [ ] **Freeze the benchmark** (network, images, `N_max`, positions, timeout = 900 s) in `benchmarks/` and commit it. All methods are compared on it.
 
 ## Phase 4: Find where the baseline fails
 
-- [ ] Starting from `N_max`, add pixels gradually (`N×N → N×(N+1) → (N+1)×(N+1)`, plus single extra pixels). Plot time against the number of perturbed pixels and locate the cliff.
-- [ ] For hard cases, log:
+- [x] Starting from `N_max`, add pixels gradually (`N×N → N×(N+1) → (N+1)×(N+1)`, plus single extra pixels). Plot time against the number of perturbed pixels and locate the cliff.
+- [x] For hard cases, log:
   - unstable ReLUs after CROWN/α-CROWN
   - number of BaB domains
   - where the time goes (bounding vs. branching)
   - how loose the initial bound is
-- [ ] Compare the built-in modes on the same cases: ReLU-split BaB vs. `input_split`.
+- [x] Compare the built-in modes on the same cases: ReLU-split BaB vs. `input_split`.
 
 ## Phase 5: Splitting algorithm (main research)
 
 Build the splitting first as an outer loop **outside** alpha-beta-CROWN that calls it on subproblems. Change the internals only once it's clear what helps.
 
-- [ ] **Naive middle split:** split one patch pixel's range into `[0, ½]` and `[½, 1]`. This is a sound case split. Recurse on any half that fails.
-- [ ] **Smarter choice of pixel and split point:**
+- [x] **Naive middle split:** split one patch pixel's range into `[0, ½]` and `[½, 1]`. This is a sound case split. Recurse on any half that fails.
+- [x] **Smarter choice of pixel and split point:**
   - gradient or sensitivity of the CROWN lower bound with respect to each patch pixel
   - the existing input-split heuristics in `input_split/` (e.g. "sb")
   - splitting by patch row or column
@@ -97,6 +97,10 @@ Evaluate every variant on the frozen Phase 3 benchmark with the same CSV format.
 - [ ] Report against the baseline the same way.
 
 ---
+
+## Status (14/12)
+
+Phases 2–5 were run on CPU (1 thread, 120 s, plus 600 s re-runs). Results, plots and the write-up: `results/`, `plots/`, and the report "Local robustness to patch attacks: baseline study with alpha-beta-CROWN". Still open: the GPU re-run at 900 s, free-position grouping, bound reuse between pieces, CIFAR-10.
 
 ## Repo layout
 
