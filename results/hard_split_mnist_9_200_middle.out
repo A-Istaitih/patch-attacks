@@ -1,0 +1,23 @@
+/home/user/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+INFO     12:23:15     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+mnist_9_200 img=1 N=3 split-middle: verified in 3.43s nodes=0 crown=0 bab=1/1 depth=0
+/home/user/patch-attacks/patch/split_patch.py:95: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(lb[0].min()), unstable, total, lA[worst] / self.std
+mnist_9_200 img=2 N=3 split-middle: timeout in 120.81s nodes=18 crown=0 bab=6/16 depth=9
+mnist_9_200 img=3 N=3 split-middle: verified in 2.37s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=4 N=3 split-middle: timeout in 120.90s nodes=19 crown=0 bab=8/17 depth=7
+mnist_9_200 img=5 N=3 split-middle: verified in 106.37s nodes=38 crown=0 bab=20/25 depth=5
+mnist_9_200 img=6 N=3 split-middle: timeout in 120.64s nodes=38 crown=0 bab=19/25 depth=5
+mnist_9_200 img=7 N=3 split-middle: timeout in 119.02s nodes=25 crown=0 bab=12/20 depth=6
+mnist_9_200 img=9 N=3 split-middle: verified in 2.72s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=10 N=3 split-middle: verified in 2.52s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=11 N=3 split-middle: verified in 2.79s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=18 N=3 split-middle: timeout in 121.02s nodes=34 crown=0 bab=16/24 depth=5
+mnist_9_200 img=21 N=3 split-middle: verified in 2.76s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=23 N=3 split-middle: verified in 2.66s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=30 N=3 split-middle: verified in 2.64s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=35 N=3 split-middle: verified in 10.69s nodes=0 crown=0 bab=1/1 depth=0
+mnist_9_200 img=61 N=3 split-middle: timeout in 121.87s nodes=20 crown=0 bab=9/17 depth=7
+mnist_9_200 img=84 N=3 split-middle: timeout in 120.85s nodes=15 crown=0 bab=4/13 depth=9

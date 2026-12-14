@@ -1,0 +1,7 @@
+/home/user/patch-attacks/alpha-beta-CROWN/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1488: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+INFO     12:36:52     [tensor_storage.py:70] Hugepage enabled for branch-and-bound domains.
+/home/user/patch-attacks/patch/check_attack.py:37: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return True, float(margin.min())
+320 rows checked, 0 contradictions (verified but attacked)

@@ -1,0 +1,19 @@
+mnist_9_200 img=1 N=3 @(12,12): verified in 3.0s domains=
+mnist_9_200 img=2 N=3 @(12,12): error in 86.4s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img2_N3_r12_c12.log]
+mnist_9_200 img=3 N=3 @(12,12): verified in 3.7s domains=
+mnist_9_200 img=4 N=3 @(12,12): error in 90.5s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img4_N3_r12_c12.log]
+mnist_9_200 img=5 N=3 @(12,12): error in 85.7s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img5_N3_r12_c12.log]
+mnist_9_200 img=6 N=3 @(12,12): error in 121.2s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img6_N3_r12_c12.log]
+mnist_9_200 img=7 N=3 @(12,12): error in 95.2s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img7_N3_r12_c12.log]
+mnist_9_200 img=9 N=3 @(12,12): verified in 3.6s domains=
+mnist_9_200 img=10 N=3 @(12,12): verified in 2.6s domains=
+mnist_9_200 img=11 N=3 @(12,12): verified in 3.3s domains=
+mnist_9_200 img=18 N=3 @(12,12): error in 78.8s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img18_N3_r12_c12.log]
+mnist_9_200 img=21 N=3 @(12,12): verified in 3.4s domains=
+mnist_9_200 img=23 N=3 @(12,12): verified in 3.2s domains=
+mnist_9_200 img=30 N=3 @(12,12): verified in 4.0s domains=
+mnist_9_200 img=35 N=3 @(12,12): verified in 8.3s domains=
+mnist_9_200 img=61 N=3 @(12,12): error in 80.5s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_9_200_runs/mnist_9_200_img61_N3_r12_c12.log]
+mnist_9_200 img=84 N=3 @(12,12): timeout in 127.8s domains=225
+mnist_6_100 img=2 N=4 @(12,12): timeout in 205.3s domains=2241
+mnist_6_100 img=7 N=4 @(12,12): timeout in 193.9s domains=2241

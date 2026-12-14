@@ -1,0 +1,14 @@
+mnist_6_100 img=1 N=4 @(12,12): verified in 2.0s domains=
+mnist_6_100 img=2 N=4 @(12,12): error in 73.4s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_6_100_runs/mnist_6_100_img2_N4_r12_c12.log]
+mnist_6_100 img=3 N=4 @(12,12): verified in 35.5s domains=589
+mnist_6_100 img=4 N=4 @(12,12): timeout in 120.4s domains=1535
+mnist_6_100 img=5 N=4 @(12,12): timeout in 215.6s domains=2241
+mnist_6_100 img=7 N=4 @(12,12): error in 160.5s domains=  [see /home/user/patch-attacks/results/hard_inputsplit_mnist_6_100_runs/mnist_6_100_img7_N4_r12_c12.log]
+mnist_6_100 img=10 N=4 @(12,12): verified in 8.3s domains=149
+mnist_6_100 img=11 N=4 @(12,12): verified in 1.7s domains=
+mnist_6_100 img=18 N=4 @(12,12): verified in 58.0s domains=1039
+mnist_6_100 img=21 N=4 @(12,12): verified in 5.1s domains=99
+mnist_6_100 img=23 N=4 @(12,12): verified in 1.8s domains=
+mnist_6_100 img=30 N=4 @(12,12): verified in 2.3s domains=
+mnist_6_100 img=35 N=4 @(12,12): verified in 7.2s domains=129
+mnist_6_100 img=61 N=4 @(12,12): timeout in 162.0s domains=2013
