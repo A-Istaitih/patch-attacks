@@ -79,3 +79,31 @@ def patch_mnist(spec, idx, n, row, col):
         'norm': float('inf'),
         'target_label': None,
     }
+
+
+def patch_mnist_rect(spec, idx, h, w, row, col):
+    """Like patch_mnist, but for an h x w rectangle (used to grow a patch one row/column at a time)."""
+    del spec
+    X_all, y_all = load_mnist_eran()
+    x = X_all[idx:idx + 1]
+    mean, std = _mean_std()
+    mask = torch.zeros_like(x, dtype=torch.bool)
+    mask[..., row:row + h, col:col + w] = True
+    lo = torch.where(mask, torch.zeros_like(x), x)
+    hi = torch.where(mask, torch.ones_like(x), x)
+    norm = lambda t: (t - mean) / std
+    return {'X': norm(x), 'labels': y_all[idx:idx + 1], 'runnerup': None,
+            'data_max': norm(hi), 'data_min': norm(lo), 'eps': None,
+            'norm': float('inf'), 'target_label': None}
+
+
+def patch_box(spec, path):
+    """Arbitrary sub-box saved by patch/split_patch.py: a dict with x, lo, hi (unnormalized) and label."""
+    del spec
+    d = torch.load(path)
+    mean, std = _mean_std()
+    norm = lambda t: (t - mean) / std
+    x = torch.max(torch.min(d['x'], d['hi']), d['lo'])  # a point inside the sub-box
+    return {'X': norm(x), 'labels': d['label'].view(1), 'runnerup': None,
+            'data_max': norm(d['hi']), 'data_min': norm(d['lo']), 'eps': None,
+            'norm': float('inf'), 'target_label': None}
