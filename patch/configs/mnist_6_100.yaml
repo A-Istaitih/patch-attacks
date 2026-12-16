@@ -1,24 +1,24 @@
 # Baseline patch config for mnist_6_100 (unnormalized inputs in [0, 1]).
 # data.dataset is filled in per instance by patch/run_patch.py.
 general:
-  device: cuda
-  complete_verifier: bab
+  device: cuda # --device replace on every run
+  complete_verifier: bab # plain branch and bound (not bab-refine, which needs Gurobi)
 model:
-  name: mnist_6_100
+  name: mnist_6_100 # which architecture to build from model_defs.py
   path: models/eran/mnist_6_100_nat.pth
 data:
   mean: [0.0]
   std: [1.0]
 specification:
-  type: box
+  type: box # what region to check, it tells α,β-CROWN to use our per-pixel data_min/data_max instead of an ε-ball. Without it, the patch box would be ignored
 attack:
-  pgd_order: before
-  pgd_restarts: 100
+  pgd_order: before #run PGD first
+  pgd_restarts: 100 # stronger than the default of 30
 solver:
-  batch_size: 1024
+  batch_size: 1024 # how many BaB domains to bound at once on the GPU
   beta-crown:
-    iteration: 20
+    iteration: 20 # β optimization steps per BaB round
 bab:
-  timeout: 900
+  timeout: 900 #--timeout replace on every run
   branching:
-    reduceop: max
+    reduceop: max # how the branching heuristic combines scores across the 9 margins
