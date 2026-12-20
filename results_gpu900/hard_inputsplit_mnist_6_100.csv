@@ -1,0 +1,15 @@
+net,img,label,N,row,col,result,time,domains,raw_status,timeout
+mnist_6_100,1,2,4,12,12,verified,1.89,,safe-incomplete,900.0
+mnist_6_100,2,1,4,12,12,timeout,984.80,18625,unknown,900.0
+mnist_6_100,3,0,4,12,12,verified,9.76,589,safe,900.0
+mnist_6_100,4,4,4,12,12,verified,105.61,5695,safe,900.0
+mnist_6_100,5,1,4,12,12,timeout,994.80,20673,unknown,900.0
+mnist_6_100,7,9,4,12,12,timeout,906.60,18625,unknown,900.0
+mnist_6_100,10,0,4,12,12,verified,6.67,149,safe,900.0
+mnist_6_100,11,6,4,12,12,verified,1.62,,safe-incomplete,900.0
+mnist_6_100,18,3,4,12,12,verified,9.35,1039,safe,900.0
+mnist_6_100,21,6,4,12,12,verified,5.81,99,safe,900.0
+mnist_6_100,23,5,4,12,12,verified,1.21,,safe-incomplete,900.0
+mnist_6_100,30,3,4,12,12,verified,1.66,,safe-incomplete,900.0
+mnist_6_100,35,2,4,12,12,verified,6.54,129,safe,900.0
+mnist_6_100,61,8,4,12,12,verified,607.15,17787,safe,900.0
