@@ -25,13 +25,18 @@ from patch_data import load_mnist_eran, patch_bounds  # noqa: E402
 from run_patch import classify  # noqa: E402
 
 
+# Write the question as a VNNLIB file, a standard text format for verification problems.
+# X_0..X_783 are the pixels and Y_0..Y_9 are the scores of the digits.
 def write_vnnlib(path, lo, hi, label):
     lo, hi = lo.flatten().tolist(), hi.flatten().tolist()
     with open(path, 'w') as f:
+        # Declare the input and output variables.
         for i in range(len(lo)):
             f.write(f'(declare-const X_{i} Real)\n')
         for k in range(10):
             f.write(f'(declare-const Y_{k} Real)\n')
+        # Limits of each pixel. zip pairs up lo and hi, enumerate adds the counter i,
+        # and !r prints the number with full precision.
         for i, (l, u) in enumerate(zip(lo, hi)):
             f.write(f'(assert (>= X_{i} {l!r}))\n(assert (<= X_{i} {u!r}))\n')
         # Unsafe region: some other class scores at least as high as the label.
@@ -42,6 +47,7 @@ def write_vnnlib(path, lo, hi, label):
         f.write('))\n')
 
 
+# Verify one instance through a VNNLIB file. Returns (result, seconds).
 def run(net, img, n, row, col, timeout, work):
     with open(os.path.join(CONFIG_DIR, f'{net}.yaml')) as f:
         cfg = yaml.safe_load(f)
@@ -50,6 +56,7 @@ def run(net, img, n, row, col, timeout, work):
     mean, std = cfg['data']['mean'][0], cfg['data']['std'][0]
     _, lo, hi = patch_bounds(x, n, row, col, mean, std)  # model-input (normalized) space
 
+    # A unique name for this instance, used for its files.
     tag = f'{net}_img{img}_N{n}_r{row}_c{col}'
     spec = os.path.join(work, f'{tag}.vnnlib')
     write_vnnlib(spec, lo, hi, label)
@@ -62,12 +69,15 @@ def run(net, img, n, row, col, timeout, work):
     cfg_path = os.path.join(work, f'{tag}.yaml')
     with open(cfg_path, 'w') as f:
         yaml.safe_dump(cfg, f)
+    # Delete an old answer, so it cannot be mistaken for the new one.
     if os.path.exists(out_pkl):
         os.remove(out_pkl)
+    # Run abcrown.py as a separate program and save what it prints in a log file.
     t0 = time.time()
     with open(os.path.join(work, f'{tag}.log'), 'w') as log:
         subprocess.run([sys.executable, 'abcrown.py', '--config', cfg_path], cwd=ABCROWN_DIR,
                        stdout=log, stderr=subprocess.STDOUT, timeout=timeout * 2 + 120, check=False)
+    # Read the answer, if there is one.
     raw, elapsed = None, time.time() - t0
     if os.path.exists(out_pkl):
         with open(out_pkl, 'rb') as f:
@@ -80,6 +90,7 @@ def run(net, img, n, row, col, timeout, work):
 
 
 def main():
+    # Command-line options.
     p = argparse.ArgumentParser()
     p.add_argument('csvs', nargs='+', help='baseline CSVs from run_patch.py')
     p.add_argument('--per-outcome', type=int, default=3,
@@ -91,6 +102,7 @@ def main():
     work = os.path.splitext(os.path.abspath(args.out))[0] + '_runs'
     os.makedirs(work, exist_ok=True)
 
+    # Choose the sample: instances that were decided quickly, with patch size 2 or more.
     picked = []
     for path in args.csvs:
         rows = [r for r in csv.DictReader(open(path))
@@ -99,9 +111,12 @@ def main():
         for outcome in ('verified', 'falsified'):
             cand = [r for r in rows if r['result'] == outcome]
             # spread the sample over patch sizes: largest N first
+            # The minus sign sorts N from large to small.
             cand.sort(key=lambda r: (-int(r['N']), int(r['img'])))
+            # [:k] takes the first k items.
             picked += cand[:args.per_outcome]
 
+    # Run each chosen instance again through VNNLIB and compare with the earlier result.
     agree = 0
     with open(args.out, 'w', newline='') as f:
         w = csv.writer(f)
