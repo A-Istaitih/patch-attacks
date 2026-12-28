@@ -2,9 +2,13 @@
 # Phase 3 re-run on the GPU at the plan's 900 s limit, then the hard-set comparison.
 # Writes to results_gpu900/ so the 120 s CPU results in results/ stay untouched.
 #   patch/run_gpu900.sh            (run inside tmux; re-running resumes)
+# Stop with an error if a variable was never set (catches typos).
+#sweep.sh 3 times, then hard_set.sh 3 times (one per network)
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# "export" passes these settings on to the scripts started below.
 export DEVICE=cuda RESULTS=$ROOT/results_gpu900 OMP_NUM_THREADS=1
+# Time limit per instance, in seconds.
 T=900
 mkdir -p "$RESULTS"
 cd "$ROOT"

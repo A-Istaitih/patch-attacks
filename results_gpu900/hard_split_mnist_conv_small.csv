@@ -1,0 +1,11 @@
+net,img,label,N,row,col,method,result,time,nodes,crown_closed,bab_closed,bab_calls,max_depth,root_timeout,split_depth,node_timeout,timeout
+mnist_conv_small,1,2,6,11,11,split-sens,verified,8.32,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,1,2,6,11,11,split-middle,verified,6.23,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,4,4,6,11,11,split-sens,verified,18.39,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,4,4,6,11,11,split-middle,verified,17.81,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,21,6,6,11,11,split-sens,verified,10.06,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,21,6,6,11,11,split-middle,verified,9.86,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,23,5,6,11,11,split-sens,verified,4.58,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,23,5,6,11,11,split-middle,verified,4.48,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,30,3,6,11,11,split-sens,verified,4.83,0,0,1,1,0,20.0,4,10.0,900.0
+mnist_conv_small,30,3,6,11,11,split-middle,verified,4.81,0,0,1,1,0,20.0,4,10.0,900.0
